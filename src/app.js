@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser"
 
 const app = express();
 
@@ -22,5 +23,9 @@ app.get("/api/v1/healthcheck", (req, res) => {
     message: "Employee Management System API is running smoothly",
   });
 });
+
+import userRouter from "./routes/user.routes.js"
+
+app.use("/api/v1/users",userRouter)
 
 export { app };
