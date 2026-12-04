@@ -146,4 +146,69 @@ const deleteEmployee = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Employee deleted successfully"));
 });
 
-export {createEmployee,getEmployeeById,updateEmployee, deleteEmployee ,uploadCloudinary }
+const getAllEmployee = asyncHandler(async(req,res)=>{
+  const {
+    page = 1,
+    limit = 10,
+    search = "",
+    department,
+    status,
+    sortBy = "createdAt",
+    sortType = "desc",
+  } = req.query
+
+  const query ={};
+
+  if(search.trim() !== ""){
+    query.$or= [
+      { fullName: { $regex: search.trim(), $options: "i" } },
+      { email: { $regex: search.trim(), $options: "i" } },
+      { employeeId: { $regex: search.trim(), $options: "i" } },
+    ]
+  }
+
+  if (department) {
+    query.department = department;
+  }
+  if (status) {
+    query.status = status;
+  }
+
+  const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+  const limitNumber = Math.max(1, parseInt(limit, 10) || 10);
+  const skip = (pageNumber - 1) * limitNumber;
+
+  const sortOrder = sortType === "asc" ? 1 : -1;
+
+  const [employees, totalEmployees] = await Promise.all([
+    Employee.find(query)
+      .populate("createdBy", "fullName email")
+      .sort({ [sortBy]: sortOrder })
+      .skip(skip)
+      .limit(limitNumber),
+    Employee.countDocuments(query),
+  ]);
+
+  const totalPages = Math.ceil(totalEmployees / limitNumber);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        employees,
+        pagination: {
+          totalEmployees,
+          totalPages,
+          currentPage: pageNumber,
+          limit: limitNumber,
+          hasNextPage: pageNumber < totalPages,
+          hasPrevPage: pageNumber > 1,
+        },
+      },
+      "Employees fetched successfully"
+    )
+  );
+
+})
+
+export {createEmployee,getEmployeeById,updateEmployee, deleteEmployee ,uploadCloudinary,getAllEmployee  }

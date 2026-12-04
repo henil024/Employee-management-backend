@@ -1,5 +1,5 @@
 import {Router} from "express";
-import {createEmployee , getEmployeeById, updateEmployee , deleteEmployee} from "../controllers/employee.controllers.js"
+import {createEmployee , getEmployeeById, updateEmployee , deleteEmployee, getAllEmployee} from "../controllers/employee.controllers.js"
 import { verifyJWT } from "../middlewares/auth.middlewares.js"
 import {upload} from "../middlewares/multer.middlewares.js";
 
@@ -7,7 +7,9 @@ const router = Router()
 
 router.use(verifyJWT);
 
-router.route("/").post(
+router.route("/")
+.get(getAllEmployee)
+.post(
     upload.fields([{
             name: "profilePhoto",
             maxCount: 1,
