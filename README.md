@@ -38,5 +38,15 @@ A RESTful backend API for managing employee records, authentication, and file up
 ## Setup & Installation
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/henil024/employee-management-backend.git](https://github.com/henil024/employee-management-backend.git)
-   cd employee-management-backend
+   git clone https://github.com/henil024/Employee-management-backend.git
+   cd Employee-management-backend
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Create a `.env` file in the root directory based on `.env.sample` and add your MongoDB, JWT, and Cloudinary credentials.
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
